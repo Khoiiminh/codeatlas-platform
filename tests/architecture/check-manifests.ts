@@ -11,6 +11,8 @@ const matrix: Record<string, string[] | string> = JSON.parse(readFileSync(matrix
 const ALWAYS_ALLOWED = new Set(["tooling-config"]);
 const SECTIONS = ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"] as const;
 
+const TYPECHECK = "tsc -p tsconfig.json";
+
 const violations: string[] = [];
 const seen = new Set<string>();
 
@@ -37,6 +39,18 @@ for (const group of ["apps", "packages"]) {
         const expectedName = `@codeatlas/${entry.name}`;
         if (manifest.name !== expectedName) {
             violations.push(`${dir}/package.json is named ${manifest.name}; expected ${expectedName}`);
+        }
+
+        // `pnpm typecheck` skips a package that has no such script, so source code must have one
+        // (ADR-0017). An empty `src` (only .gitkeep files) has nothing to check yet.
+        const sources = join(root, dir, "src");
+        const hasCode =
+            existsSync(sources) &&
+            readdirSync(sources, { recursive: true, withFileTypes: true }).some(
+                (file) => file.isFile() && /\.[cm]?[jt]sx?$/.test(file.name),
+            );
+        if (hasCode && manifest.scripts?.typecheck !== TYPECHECK) {
+            violations.push(`${dir} has source code, so its package.json needs "typecheck": "${TYPECHECK}"`);
         }
 
         for (const section of SECTIONS) {

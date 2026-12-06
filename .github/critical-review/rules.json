@@ -1,0 +1,159 @@
+{
+  "$comment": "What a person must read before it is merged (ADR-0017). See README.md in this folder.",
+  "reviewers": ["Khoiiminh"],
+  "areas": [
+    {
+      "id": "merge-rules",
+      "title": "CI, branch rules and permissions",
+      "why": "These files decide what can be merged and what the checks prove. A mistake here can turn any other check off without a red cross anywhere.",
+      "check": [
+        "Does every required check still run its real commands? Look for removed steps, `if:`, `continue-on-error`, `|| true` and narrower triggers or filters. GitHub counts a skipped job as passed.",
+        "Does any job gain a permission, a secret, or a trigger that runs with the base repository's rights (`pull_request_target`, `workflow_run`)? Could text from a pull request reach a shell command?",
+        "Is every action pinned to a full commit of a publisher we trust?",
+        "Does any other job use the name of a required check, such as `critical-review` or `ci-ok`? GitHub requires a check only by its name.",
+        "In `rules.json`: is anything removed from an area, moved to `ordinary`, or left out of `branchRules`, or is anyone new in `reviewers`? Is that right?",
+        "Does a change to `gate.mjs` or its tests weaken what a thread stands for, who may resolve it, or any check? These files decide what you are asked to review.",
+        "Does `CODEOWNERS` lose an owner? Can a newer run now cancel `critical-review` halfway (`concurrency`)?"
+      ],
+      "paths": ["/.github/"]
+    },
+    {
+      "id": "dependencies",
+      "title": "Dependencies, toolchains and build settings",
+      "why": "Third-party code runs on your computer, in CI and on the servers. The scripts and settings in these files also decide what CI runs.",
+      "check": [
+        "Is each new package needed, spelled correctly and from a source you trust?",
+        "Does the lockfile change only what the manifests explain? Watch for new sources and newly allowed build scripts.",
+        "Do the scripts and TypeScript settings that CI uses still check everything?"
+      ],
+      "paths": [
+        "package.json",
+        "tsconfig*.json",
+        "/pnpm-lock.yaml",
+        "/pnpm-workspace.yaml",
+        "/.node-version"
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture rules and decisions",
+      "why": "These files say which package may depend on which, and the architecture check enforces them. A decision accepted here shapes everything built later.",
+      "check": [
+        "Is a new dependency between packages really needed, and does it still point inwards?",
+        "Do the matrix in `docs/architecture/README.md` and `dependency-matrix.json` still match?",
+        "Is an import rule removed, narrowed or given an exception?",
+        "Do you agree with each new or changed decision, and with its stated costs?"
+      ],
+      "paths": ["/packages/tooling-config/", "/tests/architecture/", "/docs/adr/", "/docs/architecture/"]
+    },
+    {
+      "id": "contracts",
+      "title": "The engine contract",
+      "why": "The platform trusts this file from the engine. It is a binary archive, so the pull request page does not show what changed inside it.",
+      "check": [
+        "Does the archive's SHA-256 equal the one printed by the engine's `contracts` job on `main`? A hash in this pull request proves nothing about where the file came from.",
+        "Do `vendor/README.md` and the lockfile name the same version and hash?",
+        "Does the package still depend on the vendored file, and not on a registry package?"
+      ],
+      "paths": ["/packages/contracts/"]
+    },
+    {
+      "id": "identity-and-access",
+      "title": "Identity, workspaces and repository access",
+      "why": "This code decides who a user is and what they may see. A mistake here shows one customer's private code to another.",
+      "check": [
+        "Is every request checked on the server for who makes it and whether they may do this, in this workspace?",
+        "Can a missing, expired or forged identity ever be accepted? Is access refused by default?",
+        "Can someone reach another workspace's data by changing an id?",
+        "Are access tokens stored safely, limited to what is needed, and kept out of logs and errors?"
+      ],
+      "paths": [
+        "/packages/domain/src/identity/",
+        "/packages/domain/src/workspaces/",
+        "/packages/domain/src/repositories/",
+        "/packages/application/src/identity/",
+        "/packages/application/src/workspaces/",
+        "/packages/application/src/repositories/",
+        "/packages/source-control/src/",
+        "/apps/api/src/"
+      ]
+    },
+    {
+      "id": "core-rules",
+      "title": "Core rules and use cases",
+      "why": "This is the product's business logic. A mistake here gives users a wrong answer that looks right.",
+      "check": [
+        "Is each rule right for empty, repeated, late and failed input, not only for the normal case?",
+        "Does every result that users see keep its evidence (ADR-0008)?",
+        "Does exploration return only results that this user may see?"
+      ],
+      "paths": ["/packages/domain/src/", "/packages/application/src/"]
+    },
+    {
+      "id": "stored-data",
+      "title": "Stored data and migrations",
+      "why": "Users keep this data. A wrong migration or query can lose it, or mix the data of two workspaces.",
+      "check": [
+        "Can a migration lose data, and what happens if it stops halfway?",
+        "Is every query limited to the caller's workspace?",
+        "Is every value passed to SQL as a parameter, never inserted into the text?"
+      ],
+      "paths": ["/packages/persistence/src/"]
+    },
+    {
+      "id": "untrusted-work",
+      "title": "Analysis jobs on untrusted code",
+      "why": "The worker downloads code it does not trust and runs the engine on it. Nothing from that code may reach the servers, their secrets or another customer's job.",
+      "check": [
+        "Is each job isolated, with limits on time, memory, disk and network?",
+        "Is every message and engine answer checked before it is trusted?",
+        "Is running a job twice, or stopping it halfway, harmless?",
+        "Is the engine version pinned?"
+      ],
+      "paths": ["/packages/engine-client/src/", "/packages/messaging/src/", "/apps/worker/src/"]
+    },
+    {
+      "id": "ai-providers",
+      "title": "AI providers",
+      "why": "This code sends data to other companies and shows users their answers. It must not send code the customer has not agreed to share, or present a guess as a fact.",
+      "check": [
+        "What leaves the platform, and has the customer agreed to it?",
+        "Does every answer cite evidence, and say when there is none (ADR-0008)?",
+        "Is repository text treated only as data, never as instructions? Do costs have a limit?"
+      ],
+      "paths": ["/packages/ai-providers/src/"]
+    },
+    {
+      "id": "infrastructure",
+      "title": "Infrastructure and deployment",
+      "why": "These files decide which services run, who can reach them and which rights they have.",
+      "check": [
+        "Does a service, port or storage area become public?",
+        "Does anything gain more rights than it needs?",
+        "Does a secret appear in a file, an image or a log?"
+      ],
+      "paths": ["/infrastructure/"]
+    }
+  ],
+  "ordinary": ["README.md", ".gitkeep", "/.editorconfig", "/.gitignore", "/.prettierignore", "/.prettierrc.json"],
+  "branchRules": {
+    "development": {
+      "rules": ["deletion", "non_fast_forward", "required_linear_history"],
+      "pullRequest": {
+        "required_review_thread_resolution": true,
+        "allowed_merge_methods": ["squash", "rebase"]
+      },
+      "strictChecks": true,
+      "checks": ["typecheck", "architecture", "ci-ok", "critical-review"]
+    },
+    "main": {
+      "rules": ["deletion", "non_fast_forward", "required_linear_history"],
+      "pullRequest": {
+        "required_review_thread_resolution": true,
+        "allowed_merge_methods": ["squash", "rebase"]
+      },
+      "strictChecks": false,
+      "checks": ["typecheck", "architecture", "ci-ok", "critical-review", "source-branch"]
+    }
+  }
+}

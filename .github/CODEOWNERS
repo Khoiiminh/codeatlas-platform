@@ -1,28 +1,63 @@
-# Code owners for the files that define this repository's rules (ADR-0009).
+# Code owners: the files a person must review (ADR-0013 decision 4, ADR-0017).
 #
-# Everything else has no owner, so ordinary changes need no extra review. Once the repository
-# moves to an organization with a second maintainer, replace @Khoiiminh with the core team
-# (for example @codeatlas/core) and turn on "Require review from Code Owners" in both rulesets.
-# Until then GitHub only requests a review; nothing is blocked.
+# These are the patterns of .github/critical-review/rules.json, plus the formatting settings. The
+# `architecture` check fails when a critical file has no owner here, so change both together.
+#
+# With one maintainer, GitHub asks nobody for a review: authors cannot review their own pull
+# requests. The review threads that the required check `critical-review` opens do that job today.
+# When a second maintainer joins, replace @Khoiiminh with the core team (for example
+# @codeatlas/core) and turn on these settings in both rulesets: one required approval, "Require
+# review from Code Owners", "Dismiss stale pull request approvals when new commits are pushed" and
+# "Require approval of the most recent reviewable push".
 
-# CI, branch policy and this file
-/.github/                                   @Khoiiminh
+# CI, branch rules and permissions
+/.github/                                @Khoiiminh
 
-# Toolchains, workspace and formatting (root scripts define what CI runs)
-/package.json                               @Khoiiminh
-/pnpm-workspace.yaml                        @Khoiiminh
-/.node-version                              @Khoiiminh
-/.editorconfig                              @Khoiiminh
-/.prettierrc.json                           @Khoiiminh
-/.prettierignore                            @Khoiiminh
+# Dependencies, toolchains and build settings
+package.json                             @Khoiiminh
+tsconfig*.json                           @Khoiiminh
+/pnpm-lock.yaml                          @Khoiiminh
+/pnpm-workspace.yaml                     @Khoiiminh
+/.node-version                           @Khoiiminh
 
-# Architecture rules (ADR-0011): dependency matrix, import rules, shared tsconfig and checks
-/packages/tooling-config/                   @Khoiiminh
-/tests/architecture/                        @Khoiiminh
+# Architecture rules and decisions
+/packages/tooling-config/                @Khoiiminh
+/tests/architecture/                     @Khoiiminh
+/docs/adr/                               @Khoiiminh
+/docs/architecture/                      @Khoiiminh
 
-# Pinned contract artifact (ADR-0009)
-/packages/contracts/vendor/                 @Khoiiminh
+# The engine contract
+/packages/contracts/                     @Khoiiminh
 
-# Decisions and architecture documentation
-/docs/adr/                                  @Khoiiminh
-/docs/architecture/                         @Khoiiminh
+# Identity, workspaces and repository access
+/packages/domain/src/identity/           @Khoiiminh
+/packages/domain/src/workspaces/         @Khoiiminh
+/packages/domain/src/repositories/       @Khoiiminh
+/packages/application/src/identity/      @Khoiiminh
+/packages/application/src/workspaces/    @Khoiiminh
+/packages/application/src/repositories/  @Khoiiminh
+/packages/source-control/src/            @Khoiiminh
+/apps/api/src/                           @Khoiiminh
+
+# Core rules and use cases
+/packages/domain/src/                    @Khoiiminh
+/packages/application/src/               @Khoiiminh
+
+# Stored data and migrations
+/packages/persistence/src/               @Khoiiminh
+
+# Analysis jobs on untrusted code
+/packages/engine-client/src/             @Khoiiminh
+/packages/messaging/src/                 @Khoiiminh
+/apps/worker/src/                        @Khoiiminh
+
+# AI providers
+/packages/ai-providers/src/              @Khoiiminh
+
+# Infrastructure and deployment
+/infrastructure/                         @Khoiiminh
+
+# Formatting
+/.editorconfig                           @Khoiiminh
+/.prettierrc.json                        @Khoiiminh
+/.prettierignore                         @Khoiiminh

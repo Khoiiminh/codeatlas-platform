@@ -3,3 +3,9 @@ dist/
 .next/
 coverage/
 *.tsbuildinfo
+# Instructions for AI assistants. They stay on this computer: rules that must be enforced belong
+# in CI, the review gate, tests and ADRs (ADR-0017).
+/AGENTS.md
+/CLAUDE.md
+/CLAUDE.local.md
+/.claude/
