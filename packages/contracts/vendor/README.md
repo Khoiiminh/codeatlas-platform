@@ -13,7 +13,7 @@ This is the immutable, versioned contract artifact the platform pins (ADR-0009 r
 
 **Update** (until registry releases arrive with DIST-01):
 
-1. Take the `codeatlas-contracts` artifact from the engine CI run, or `npm pack` it yourself.
+1. Take the `codeatlas-contracts-<commit>` artifact from the engine's CI run on `main`, never from a pull request, or run `npm pack` yourself on that commit. Its SHA-256 must equal the one that run's `contracts` job printed.
 2. Put the new `codeatlas-contracts-<version>.tgz` here and delete the old one.
 3. Update the `file:` path in `packages/contracts/package.json`, then run `pnpm install`.
 4. Update this table, then run `pnpm typecheck` and `pnpm check:architecture`.
