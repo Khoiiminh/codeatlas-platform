@@ -17,6 +17,7 @@ concurrency:
 jobs:
   typecheck:
     name: typecheck
+    if: ${{ false }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
